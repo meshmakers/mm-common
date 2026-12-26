@@ -5,7 +5,7 @@ code it covers.
 
 ## What this repo is
 
-`mm-common` holds the `Meshmakers.Common.*` NuGet libraries (`net10.0`; `Shared` also targets `netstandard2.0`):
+`mm-common` holds the `Meshmakers.Common.*` NuGet libraries (`net11.0`; `Shared` also targets `netstandard2.0`):
 `Shared` (extensions, guards, task runner), `Configuration` (`settings.json` writer), `CommandLineParser`,
 `Metrics` (runtime meters, Prometheus), `Observability` (trace correlation for NLog), plus the runnable
 `CommandLineParser.Sample`. Almost every OctoMesh service consumes these packages, so a change here reaches all of
@@ -30,7 +30,7 @@ private feed, `main` to the private feed; `devops-build/push-nuget-package.yml:1
 dotnet build Meshmakers.Common.sln -c DebugL
 dotnet test Meshmakers.Common.sln -c DebugL
 # xUnit v3 test projects are executables; one project can be run directly
-./test/MetricsTests/bin/DebugL/net10.0/Meshmakers.Common.MetricsTests
+./test/MetricsTests/bin/DebugL/net11.0/Meshmakers.Common.MetricsTests
 ```
 
 ## Before you commit

@@ -6,15 +6,15 @@
         <PackageId>Meshmakers.Common.Shared</PackageId>
         <RootNamespace>Meshmakers.Common.Shared</RootNamespace>
         <SignAssembly>false</SignAssembly>
-        <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+        <TargetFrameworks>net11.0;netstandard2.0</TargetFrameworks>
         <Configurations>Debug;Release;DebugL</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-        <PackageReference Include="System.Composition.TypedParts" Version="10.0.15" />
-        <PackageReference Include="System.Text.Json" Version="10.0.16" />
+        <PackageReference Include="System.Composition.TypedParts" Version="11.0.1" />
+        <PackageReference Include="System.Text.Json" Version="11.0.1" />
     </ItemGroup>
 
     <ItemGroup>
