@@ -52,6 +52,8 @@ public static class LegacyNumeric
         1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15
     };
 
+    private const int MaxMidpointRoundingMode = 4;
+
     /// <summary>
     ///     Rounds <paramref name="value" /> to <paramref name="digits" /> decimal places as <c>Math.Round(double, int,
     ///     MidpointRounding)</c> did in .NET 10: scale by 10^digits, round, scale back. NaN, infinity and values of
@@ -69,7 +71,9 @@ public static class LegacyNumeric
                 $"The number of decimal places must be between 0 and {MaxRoundDigits}.");
         }
 
-        if (mode < MidpointRounding.ToEven || mode > MidpointRounding.ToPositiveInfinity)
+        // MidpointRounding.ToPositiveInfinity (4) does not exist in the netstandard2.0 build; the highest defined
+        // value of the runtime the package runs on (net11.0) is 4.
+        if ((int)mode < (int)MidpointRounding.ToEven || (int)mode > MaxMidpointRoundingMode)
         {
             throw new ArgumentException($"The value '{mode}' is not a valid MidpointRounding.", nameof(mode));
         }
