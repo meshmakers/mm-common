@@ -106,4 +106,65 @@ public class LegacyNumericTests
     [Fact]
     public void ToDecimal_TinyValue_BecomesZero() =>
         Assert.Equal(0m, LegacyNumeric.ToDecimal(1e-30));
+
+    // Expected values below are derived by hand from the .NET 10 algorithm (VarDecFromR8/R4: scale to a 15 (7) digit
+    // integer in double arithmetic, round half to even, drop trailing zeros); no .NET 10 host was available to capture
+    // them. The scale is compared through the text, because decimal equality ignores it.
+    [Theory]
+    // x * 1e15 lands exactly on N + 0.5 in double arithmetic; half to even decides, not the exact binary value
+    [InlineData(0.1000000000000005, "0.1")]
+    [InlineData(0.1000000000000015, "0.100000000000002")]
+    [InlineData(0.1000000000000025, "0.100000000000002")]
+    [InlineData(123456789012345678.0, "123456789012346000")]
+    [InlineData(1234567890123456789.0, "1234567890123460000")]
+    [InlineData(0.5, "0.5")]
+    [InlineData(100.0, "100")]
+    [InlineData(0.125, "0.125")]
+    [InlineData(-2.675, "-2.675")]
+    [InlineData(1234.5678, "1234.5678")]
+    public void ToDecimal_Double_FollowsTheNet10Algorithm(double value, string expected) =>
+        Assert.Equal(expected, LegacyNumeric.ToDecimal(value).ToString(CultureInfo.InvariantCulture));
+
+    [Theory]
+    [InlineData(0.075f, "0.075")]
+    [InlineData(1.1f, "1.1")]
+    [InlineData(-2.675f, "-2.675")]
+    [InlineData(16777216f, "16777220")]
+    public void ToDecimal_Float_FollowsTheNet10Algorithm(float value, string expected) =>
+        Assert.Equal(expected, LegacyNumeric.ToDecimal(value).ToString(CultureInfo.InvariantCulture));
+
+    [Fact]
+    public void ToDecimal_NegativeZero_IsPositiveZeroWithoutScale()
+    {
+        Assert.Equal(new[] { 0, 0, 0, 0 }, decimal.GetBits(LegacyNumeric.ToDecimal(-0.0)));
+        Assert.Equal(new[] { 0, 0, 0, 0 }, decimal.GetBits(LegacyNumeric.ToDecimal(0.0)));
+    }
+
+    [Fact]
+    public void ToDecimal_Double_ValueAtTheScaleLimitKeepsTwentyEightDigitsAtMost()
+    {
+        var bits = decimal.GetBits(LegacyNumeric.ToDecimal(1.5e-14));
+        Assert.Equal("0.000000000000015", LegacyNumeric.ToDecimal(1.5e-14).ToString(CultureInfo.InvariantCulture));
+        Assert.InRange((bits[3] >> 16) & 0xFF, 0, 28);
+    }
+
+    [Fact]
+    public void ToDecimal_Double_RandomValues_StayWithinFifteenDigitsOfTheInput()
+    {
+        var random = new Random(20261227);
+        for (var i = 0; i < 5000; i++)
+        {
+            var value = (random.NextDouble() - 0.5) * Math.Pow(10, random.Next(-12, 14));
+            var result = LegacyNumeric.ToDecimal(value);
+            var difference = Math.Abs((double)result - value);
+            Assert.True(difference <= Math.Abs(value) * 1e-14 + 1e-28, $"{value:R} -> {result}");
+        }
+    }
+
+    [Fact]
+    public void Round_UndefinedMode_ThrowsEvenWhenTheValueIsTooLargeToRound()
+    {
+        Assert.Throws<ArgumentException>(() => LegacyNumeric.Round(1e17, 2, (MidpointRounding)99));
+        Assert.Throws<ArgumentException>(() => LegacyNumeric.Round(double.NaN, 2, (MidpointRounding)99));
+    }
 }
